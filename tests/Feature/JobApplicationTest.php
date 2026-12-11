@@ -328,3 +328,42 @@ it('orders an applications tags alphabetically with pivot timestamps', function 
 
     expect($application->tags()->first()->pivot->created_at)->not->toBeNull();
 });
+
+it('renders the create form', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('applications.create'))
+        ->assertOk();
+});
+
+it('prefills the tags field when editing an application', function () {
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create();
+
+    $tags = collect(['golang', 'kubernetes'])
+        ->map(fn (string $name) => Tag::factory()->for($user)->create(['name' => $name]));
+
+    $application->tags()->attach($tags->pluck('id'));
+
+    $this->actingAs($user)
+        ->get(route('applications.edit', $application))
+        ->assertOk()
+        ->assertSee('golang, kubernetes');
+});
+
+it('displays the application tags on the show page', function () {
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create();
+
+    $tags = collect(['golang', 'kubernetes'])
+        ->map(fn (string $name) => Tag::factory()->for($user)->create(['name' => $name]));
+
+    $application->tags()->attach($tags->pluck('id'));
+
+    $this->actingAs($user)
+        ->get(route('applications.show', $application))
+        ->assertOk()
+        ->assertSee('golang')
+        ->assertSee('kubernetes');
+});
