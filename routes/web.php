@@ -10,7 +10,7 @@ Route::get('/', function () {
 
 Route::middleware('auth')->group(function () {
     Route::resource('applications', JobApplicationController::class);
-    Route::resource('companies', CompanyController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('companies', CompanyController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
 });
 
 require __DIR__.'/settings.php';

@@ -54,6 +54,11 @@ it('returns 404 for another users company', function () {
     $bobsCompany = Company::factory()->for($bob)->create();
 
     $this->actingAs($alice)->get(route('companies.show', $bobsCompany))->assertNotFound();
+    $this->actingAs($alice)->get(route('companies.edit', $bobsCompany))->assertNotFound();
+    $this->actingAs($alice)->put(route('companies.update', $bobsCompany), [])->assertNotFound();
+    $this->actingAs($alice)->delete(route('companies.destroy', $bobsCompany))->assertNotFound();
+
+    expect($bobsCompany->fresh())->not->toBeNull();
 });
 
 it('rejects another users company id when storing an application', function () {
