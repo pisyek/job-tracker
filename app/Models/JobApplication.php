@@ -7,6 +7,7 @@ use Database\Factories\JobApplicationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class JobApplication extends Model
 {
@@ -27,7 +28,12 @@ class JobApplication extends Model
     /**
      * Get the attributes that should be cast.
      *
-     * @return array<string, string>
+     * Array shape (not array<string, string>) so Larastan can resolve the cast
+     * map without parsing the method body: Laravel 11+ models declare casts()
+     * instead of the $casts property, and Larastan only merges constant array
+     * types from the return docblock.
+     *
+     * @return array{status: 'App\Enums\ApplicationStatus', applied_on: 'date'}
      */
     protected function casts(): array
     {
@@ -39,6 +45,8 @@ class JobApplication extends Model
 
     /**
      * The user this application belongs to.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -48,5 +56,10 @@ class JobApplication extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->withTimestamps()->orderBy('name');
     }
 }

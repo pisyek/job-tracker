@@ -27,6 +27,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    /**
      * The companies the user is tracking.
      *
      * @return HasMany<Company, $this>
@@ -47,16 +61,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Get the attributes that should be cast.
+     * Typed for Larastan: without it, $user->tags()->firstOrCreate() returns a plain Model, with no $id.
      *
-     * @return array<string, string>
+     * @return HasMany<Tag, $this>
      */
-    protected function casts(): array
+    public function tags(): HasMany
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'two_factor_confirmed_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasMany(Tag::class);
     }
 }

@@ -3,6 +3,7 @@
 use App\Enums\ApplicationStatus;
 use App\Models\Company;
 use App\Models\JobApplication;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -178,4 +179,112 @@ it('rejects unauthenticated api requests for job applications', function () {
     $this->getJson(route('api.v1.applications.show', $application))->assertUnauthorized();
     $this->putJson(route('api.v1.applications.update', $application), [])->assertUnauthorized();
     $this->deleteJson(route('api.v1.applications.destroy', $application))->assertUnauthorized();
+});
+
+it('validates tags when storing through the api', function () {
+    $user = User::factory()->create();
+    $company = Company::factory()->for($user)->create();
+
+    $this->actingAs($user, 'sanctum')
+        ->postJson(route('api.v1.applications.store'), [
+            'company_id' => $company->id,
+            'role_title' => 'Junior Laravel Developer',
+            'status' => 'applied',
+            'tags' => 'laravel, '.str_repeat('a', 31),
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('tags')
+        ->assertJsonPath('errors.tags.0', 'Each tag can be at most 30 characters.');
+});
+
+it('accepts comma separated tags when storing through the api', function () {
+    $user = User::factory()->create();
+    $company = Company::factory()->for($user)->create();
+
+    $this->actingAs($user, 'sanctum')
+        ->postJson(route('api.v1.applications.store'), [
+            'company_id' => $company->id,
+            'role_title' => 'Junior Laravel Developer',
+            'status' => 'applied',
+            'tags' => 'laravel, remote',
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.role_title', 'Junior Laravel Developer');
+
+    $this->assertDatabaseHas('job_applications', [
+        'role_title' => 'Junior Laravel Developer',
+        'company_id' => $company->id,
+        'user_id' => $user->id,
+    ]);
+});
+
+it('persists tags when storing through the api', function () {
+    $user = User::factory()->create();
+    $company = Company::factory()->for($user)->create();
+
+    $applicationId = $this->actingAs($user, 'sanctum')
+        ->postJson(route('api.v1.applications.store'), [
+            'company_id' => $company->id,
+            'role_title' => 'Junior Laravel Developer',
+            'status' => 'applied',
+            'tags' => 'laravel, remote',
+        ])
+        ->assertCreated()
+        ->json('data.application_id');
+
+    $this->assertDatabaseHas('tags', ['user_id' => $user->id, 'name' => 'laravel']);
+    $this->assertDatabaseHas('tags', ['user_id' => $user->id, 'name' => 'remote']);
+
+    $laravelTagId = Tag::where('user_id', $user->id)->where('name', 'laravel')->value('id');
+
+    $this->assertDatabaseHas('job_application_tag', [
+        'job_application_id' => $applicationId,
+        'tag_id' => $laravelTagId,
+    ]);
+});
+
+it('replaces tags when updating through the api', function () {
+    $user = User::factory()->create();
+    $company = Company::factory()->for($user)->create(['name' => 'Graduate Guild']);
+    $application = JobApplication::factory()->forUser($user)->for($company)->create([
+        'role_title' => 'Original Role',
+        'status' => ApplicationStatus::Wishlist,
+    ]);
+    $phpTag = Tag::factory()->for($user)->create(['name' => 'php']);
+    $application->tags()->attach($phpTag);
+
+    $this->actingAs($user, 'sanctum')
+        ->putJson(route('api.v1.applications.update', $application), [
+            'company_id' => $company->id,
+            'role_title' => 'Updated Role',
+            'status' => 'offer',
+            'salary_min' => 5000,
+            'salary_max' => 6000,
+            'applied_on' => '2026-12-05',
+            'notes' => 'Offer received!',
+            'tags' => 'golang',
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.role_title', 'Updated Role')
+        ->assertJsonPath('data.status', 'offer');
+
+    $this->assertDatabaseHas('job_applications', [
+        'id' => $application->id,
+        'role_title' => 'Updated Role',
+        'status' => 'offer',
+    ]);
+
+    $this->assertDatabaseHas('tags', ['user_id' => $user->id, 'name' => 'golang']);
+
+    $golangTagId = Tag::where('user_id', $user->id)->where('name', 'golang')->value('id');
+
+    $this->assertDatabaseHas('job_application_tag', [
+        'job_application_id' => $application->id,
+        'tag_id' => $golangTagId,
+    ]);
+
+    $this->assertDatabaseMissing('job_application_tag', [
+        'job_application_id' => $application->id,
+        'tag_id' => $phpTag->id,
+    ]);
 });
