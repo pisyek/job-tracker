@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateJobApplication;
 use App\Models\JobApplication;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class JobApplicationController extends Controller
@@ -66,6 +67,8 @@ class JobApplicationController extends Controller
 
     public function destroy(JobApplication $application): RedirectResponse
     {
+        Gate::authorize('delete', $application);
+
         $application->delete();
 
         return redirect()

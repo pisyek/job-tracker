@@ -70,3 +70,25 @@ it('counts the job applications belonging to a company', function () {
 
     expect($company->jobApplications()->count())->toBe(2);
 });
+
+it('deletes a job application for the acting user', function () {
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create();
+
+    $this->actingAs($user)
+        ->delete(route('applications.destroy', $application))
+        ->assertRedirect(route('applications.index'));
+
+    $this->assertDatabaseMissing('job_applications', ['id' => $application->id]);
+});
+
+it('cannot delete a job application owned by another user', function () {
+    $owner = User::factory()->create();
+    $application = JobApplication::factory()->forUser($owner)->create();
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('applications.destroy', $application))
+        ->assertNotFound();
+
+    $this->assertDatabaseHas('job_applications', ['id' => $application->id]);
+});
