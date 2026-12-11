@@ -9,6 +9,16 @@
                 "artisan",
                 "boost:mcp"
             ]
+        },
+        "herd": {
+            "type": "local",
+            "command": [
+                "cmd",
+                "/c",
+                "herd",
+                "mcp"
+            ],
+            "enabled": true
         }
     }
 }
