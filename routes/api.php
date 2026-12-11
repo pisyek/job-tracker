@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\v1\CompanyController;
+use App\Http\Controllers\Api\v1\JobApplicationController;
 use App\Http\Controllers\Api\v1\TokenController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -16,8 +17,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // Everything else needs a user, identified by a Bearer token.
     Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/tokens/current', [TokenController::class, 'destroy'])->name('tokens.destroy');
-        // Route::apiResource('applications', JobApplicationController::class);
-
+        Route::apiResource('applications', JobApplicationController::class);
         Route::apiResource('companies', CompanyController::class);
     });
 });
