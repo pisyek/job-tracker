@@ -44,11 +44,15 @@ class JobApplicationController extends Controller
 
     public function show(JobApplication $application): View
     {
+        Gate::authorize('view', $application);
+
         return view('applications.show', ['application' => $application]);
     }
 
     public function edit(Request $request, JobApplication $application): View
     {
+        Gate::authorize('view', $application);
+
         return view('applications.edit', [
             'application' => $application,
             'companies' => $request->user()->companies()->orderBy('name')->get(),

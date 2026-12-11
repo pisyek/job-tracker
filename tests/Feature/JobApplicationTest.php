@@ -64,6 +64,33 @@ it('rejects a company owned by another user', function () {
     ])->assertSessionHasErrors('company_id');
 });
 
+it('updates a job application for the acting user', function () {
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create();
+    $company = Company::factory()->for($user)->create();
+
+    $this->actingAs($user)
+        ->put(route('applications.update', $application), [
+            'company_id' => $company->id,
+            'role_title' => 'Senior Backend Engineer',
+            'status' => ApplicationStatus::Interviewing->value,
+            'salary_min' => 8000,
+            'salary_max' => 12000,
+            'applied_on' => '2026-11-15',
+            'notes' => 'Second interview scheduled.',
+        ])
+        ->assertRedirect(route('applications.show', $application));
+
+    $this->assertDatabaseHas('job_applications', [
+        'id' => $application->id,
+        'company_id' => $company->id,
+        'role_title' => 'Senior Backend Engineer',
+        'status' => ApplicationStatus::Interviewing->value,
+        'salary_min' => 8000,
+        'salary_max' => 12000,
+    ]);
+});
+
 it('counts the job applications belonging to a company', function () {
     $company = Company::factory()->create();
     JobApplication::factory()->count(2)->for($company)->create();
