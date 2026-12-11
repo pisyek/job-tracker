@@ -1,0 +1,24 @@
+info:
+  name: Get User Token
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{schema}}://{{domain}}/api/{{version}}/tokens"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "demo@example.com",
+        "password": "password",
+        "device_name": "vscode-local"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
