@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Services\CompanyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
@@ -41,6 +42,8 @@ class CompanyController extends Controller
 
     public function show(Company $company): View
     {
+        Gate::authorize('view', $company);
+
         $company->load('jobApplications');
 
         return view('companies.show', ['company' => $company]);
@@ -48,6 +51,8 @@ class CompanyController extends Controller
 
     public function edit(Company $company): View
     {
+        Gate::authorize('view', $company);
+
         return view('companies.edit', ['company' => $company]);
     }
 
@@ -62,6 +67,8 @@ class CompanyController extends Controller
 
     public function destroy(Company $company): RedirectResponse
     {
+        Gate::authorize('delete', $company);
+
         $this->companyService->delete($company);
 
         return redirect()

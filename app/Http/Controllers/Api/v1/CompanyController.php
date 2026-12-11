@@ -3,65 +3,71 @@
 namespace App\Http\Controllers\Api\v1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCompany;
+use App\Http\Requests\UpdateCompany;
 use App\Http\Resources\CompanyResource;
+use App\Models\Company;
 use App\Services\CompanyService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class CompanyController extends Controller
 {
+    public function __construct(private CompanyService $companyService) {}
+
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        return CompanyResource::collection($request->user()->companies()->get());
-    }
+        $companies = $request->user()->companies()->get();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return CompanyResource::collection($companies)->toResponse($request);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreCompany $request): JsonResponse
     {
-        (new CompanyService)->create($request);
+        $company = $this->companyService->create($request->user(), $request->validated());
+
+        return (new CompanyResource($company))
+            ->toResponse($request)
+            ->setStatusCode(201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, Company $company): JsonResponse
     {
-        //
-    }
+        Gate::authorize('view', $company);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
+        return (new CompanyResource($company))->toResponse($request);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateCompany $request, Company $company): JsonResponse
     {
-        //
+        $company = $this->companyService->update($company, $request->validated());
+
+        return (new CompanyResource($company))->toResponse($request);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Company $company): Response
     {
-        //
+        Gate::authorize('delete', $company);
+
+        $this->companyService->delete($company);
+
+        return response()->noContent();
     }
 }

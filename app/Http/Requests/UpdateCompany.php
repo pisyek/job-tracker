@@ -3,10 +3,21 @@
 namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class UpdateCompany extends StoreCompany
 {
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        Gate::authorize('update', $this->route('company'));
+
+        return true;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
