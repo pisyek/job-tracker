@@ -49,12 +49,16 @@ class JobApplicationController extends Controller
     {
         Gate::authorize('view', $application);
 
+        $application->load('statusChanges');
+
         return view('applications.show', ['application' => $application]);
     }
 
     public function edit(Request $request, JobApplication $application): View
     {
         Gate::authorize('view', $application);
+
+        $application->load('statusChanges');
 
         return view('applications.edit', [
             'application' => $application,

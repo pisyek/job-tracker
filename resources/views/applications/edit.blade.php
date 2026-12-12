@@ -19,4 +19,6 @@
             </div>
         </form>
     </flux:card>
+
+    @include('applications._status-history')
 @endsection

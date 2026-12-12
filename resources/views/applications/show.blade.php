@@ -49,6 +49,8 @@
         </dl>
     </flux:card>
 
+    @include('applications._status-history')
+
     <div class="mt-6 flex items-center gap-3">
         <flux:button variant="primary" :href="route('applications.edit', $application)" icon="pencil">
             {{ __('Edit') }}

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\ApplicationStatus;
+use App\Exceptions\InvalidStatusTransition;
 use App\Models\JobApplication;
 use App\Models\Tag;
 use App\Models\User;
@@ -22,6 +24,11 @@ class JobApplicationService
 
             $application = $user->jobApplications()->create($data);
 
+            $application->statusChanges()->create([
+                'from_status' => null,
+                'to_status' => $application->status,
+            ]);
+
             $this->syncTags($application, $user, $tags);
 
             return $application;
@@ -30,6 +37,10 @@ class JobApplicationService
 
     /**
      * Update the given job application.
+     *
+     * A status is only checked against the pipeline and written to the history
+     * when it actually changes: an update that keeps the current status is a
+     * no-op for status, so it neither throws nor records a history row.
      *
      * Tags are only synced when the validated data contains a "tags" key, so
      * submissions that omit the field leave the existing tag set untouched.
@@ -43,7 +54,22 @@ class JobApplicationService
             $tags = $data['tags'] ?? null;
             unset($data['tags']);
 
+            $currentStatus = $application->status;
+            $newStatus = ApplicationStatus::from($data['status']);
+            $statusChanged = $newStatus !== $currentStatus;
+
+            if ($statusChanged && ! $currentStatus->canMoveTo($newStatus)) {
+                throw InvalidStatusTransition::between($currentStatus, $newStatus);
+            }
+
             $application->update($data);
+
+            if ($statusChanged) {
+                $application->statusChanges()->create([
+                    'from_status' => $currentStatus,
+                    'to_status' => $newStatus,
+                ]);
+            }
 
             if ($hasTags) {
                 $this->syncTags($application, $application->user()->firstOrFail(), $tags);
