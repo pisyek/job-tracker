@@ -50,3 +50,19 @@ it('rejects an unconfirmed password', function () {
 
     expect(User::where('email', 'new@example.com')->exists())->toBeFalse();
 });
+
+it('throttles registration attempts per ip', function () {
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
+        $this->post(route('register.store'), [
+            'email' => "spammer{$attempt}@example.com",
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrorsIn('name');
+    }
+
+    $this->post(route('register.store'), [
+        'email' => 'spammer6@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertStatus(429);
+});

@@ -103,3 +103,19 @@ it('leaves stored tokens intact when authenticated without a bearer token', func
         'tokenable_id' => $user->id,
     ]);
 });
+
+it('throttles api requests to sixty per minute', function () {
+    $payload = [
+        'email' => 'nobody@example.com',
+        'password' => 'password',
+        'device_name' => 'vscode-local',
+    ];
+
+    for ($attempt = 1; $attempt <= 60; $attempt++) {
+        $this->postJson(route('api.v1.tokens.store'), $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
+    }
+
+    $this->postJson(route('api.v1.tokens.store'), $payload)->assertStatus(429);
+});

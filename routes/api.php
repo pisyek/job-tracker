@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // })->middleware('auth:sanctum');
 
-Route::prefix('v1')->name('api.v1.')->group(function () {
+Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function () {
     // Swap an email and password for a token. No login needed, of course.
     Route::post('/tokens', [TokenController::class, 'store'])->name('tokens.store');
 
