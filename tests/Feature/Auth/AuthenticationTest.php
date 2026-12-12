@@ -33,6 +33,22 @@ it('rejects invalid credentials', function () {
     $this->assertGuest();
 });
 
+it('throttles failed login attempts per email and ip', function () {
+    $user = User::factory()->create();
+
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])->assertSessionHasErrorsIn('email');
+    }
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ])->assertStatus(429);
+});
+
 it('logs out and redirects home', function () {
     $user = User::factory()->create();
 

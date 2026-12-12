@@ -69,4 +69,17 @@
             </flux:table>
         </flux:card>
     @endif
+
+    <div class="mt-6 flex items-center gap-3">
+        <flux:button variant="primary" :href="route('companies.edit', $company)" icon="pencil">
+            {{ __('Edit') }}
+        </flux:button>
+
+        <form method="POST" action="{{ route('companies.destroy', $company) }}" onsubmit="return confirm('Deleting this company will also delete its {{ $company->jobApplications->count() }} application(s). Are you sure?')">
+            @csrf
+            @method('DELETE')
+
+            <flux:button type="submit" variant="danger" icon="trash">{{ __('Delete') }}</flux:button>
+        </form>
+    </div>
 @endsection

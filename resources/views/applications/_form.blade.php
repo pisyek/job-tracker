@@ -53,6 +53,14 @@
     type="date"
 />
 
+<flux:input
+    name="tags"
+    :label="__('Tags')"
+    :value="old('tags', $application->tags->pluck('name')->implode(', '))"
+    type="text"
+    :placeholder="__('e.g. backend, remote, urgent')"
+/>
+
 <flux:textarea
     name="notes"
     :label="__('Notes')"

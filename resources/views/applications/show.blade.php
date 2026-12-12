@@ -31,12 +31,25 @@
                 <dd class="mt-1">{{ $application->applied_on?->format('j M Y') ?? __('Not yet') }}</dd>
             </div>
 
+            @if ($application->tags->isNotEmpty())
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Tags') }}</dt>
+                    <dd class="mt-1 flex flex-wrap gap-2">
+                        @foreach ($application->tags as $tag)
+                            <flux:badge color="zinc" size="sm">{{ $tag->name }}</flux:badge>
+                        @endforeach
+                    </dd>
+                </div>
+            @endif
+
             <div class="sm:col-span-2">
                 <dt class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Notes') }}</dt>
                 <dd class="mt-1 whitespace-pre-line">{{ $application->notes ?? '—' }}</dd>
             </div>
         </dl>
     </flux:card>
+
+    @include('applications._status-history')
 
     <div class="mt-6 flex items-center gap-3">
         <flux:button variant="primary" :href="route('applications.edit', $application)" icon="pencil">
