@@ -47,7 +47,7 @@ it('omits the note line when the change has no note', function () {
     expect($mail->introLines)->toHaveCount(1);
 });
 
-it('leaves the origin blank when the change starts the history', function () {
+it('reports an added application when the change has no origin', function () {
     $user = User::factory()->create();
     $application = JobApplication::factory()->forUser($user)->create(['role_title' => 'Designer']);
     $companyName = $application->company->name;
@@ -60,7 +60,7 @@ it('leaves the origin blank when the change starts the history', function () {
     $mail = (new ApplicationMoved($change))->toMail($user);
 
     expect($mail->introLines)->toBe([
-        "Your application for Designer at {$companyName} moved from  to Wishlist.",
+        "Your application for Designer at {$companyName} was added as Wishlist.",
     ]);
 });
 

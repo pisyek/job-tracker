@@ -39,11 +39,19 @@ class ApplicationMoved extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $application = $this->change->jobApplication;
+        $toStatus = $this->change->to_status->label();
+        $fromStatus = $this->change->from_status?->label();
+        $role = "{$application->role_title} at {$application->company->name}";
+
+        // A row with no origin starts the history: the application was added, not moved.
+        $summary = $fromStatus === null
+            ? "Your application for {$role} was added as {$toStatus}."
+            : "Your application for {$role} moved from {$fromStatus} to {$toStatus}.";
 
         $mail = (new MailMessage)
-            ->subject("{$application->role_title} moved to {$this->change->to_status->label()}")
+            ->subject("{$application->role_title} moved to {$toStatus}")
             ->greeting("Hello {$notifiable->name},")
-            ->line("Your application for {$application->role_title} at {$application->company->name} moved from {$this->change->from_status?->label()} to {$this->change->to_status->label()}.");
+            ->line($summary);
 
         if ($this->change->note !== null) {
             $mail->line("Your note: {$this->change->note}");
