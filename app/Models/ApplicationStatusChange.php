@@ -20,16 +20,25 @@ class ApplicationStatusChange extends Model
     /**
      * Get the attributes that should be cast.
      *
-     * @return array<string, string>
+     * Array shape (not array<string, string>) so Larastan can resolve the cast map
+     * without parsing the method body.
+     *
+     * @return array{from_status: 'App\Enums\ApplicationStatus', to_status: 'App\Enums\ApplicationStatus', notified_at: 'datetime'}
      */
     protected function casts(): array
     {
         return [
             'from_status' => ApplicationStatus::class,
             'to_status' => ApplicationStatus::class,
+            'notified_at' => 'datetime',
         ];
     }
 
+    /**
+     * Typed for Larastan: without it, $change->jobApplication is a plain Model, with no user or role_title.
+     *
+     * @return BelongsTo<JobApplication, $this>
+     */
     public function jobApplication(): BelongsTo
     {
         return $this->belongsTo(JobApplication::class);

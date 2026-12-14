@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ApplicationStatus;
+use App\Events\ApplicationStageChanged;
 use App\Exceptions\InvalidStatusTransition;
 use App\Models\JobApplication;
 use App\Models\Tag;
@@ -65,10 +66,13 @@ class JobApplicationService
             $application->update($data);
 
             if ($statusChanged) {
-                $application->statusChanges()->create([
+                $change = $application->statusChanges()->create([
                     'from_status' => $currentStatus,
                     'to_status' => $newStatus,
                 ]);
+
+                // trigger notification
+                ApplicationStageChanged::dispatch($change);
             }
 
             if ($hasTags) {
