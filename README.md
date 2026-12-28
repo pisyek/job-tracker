@@ -1,4 +1,32 @@
 
+## Run with Docker
+
+`compose.yml` runs the full stack: the app (FrankenPHP on port 8000), a queue worker, the scheduler, MySQL, Redis, and Mailpit for captured mail.
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+```
+
+- App: http://localhost:8000
+- Mailpit inbox: http://localhost:8025
+
+Containers resolve each other by Compose service name, so `.env` must point at those names rather than `127.0.0.1`:
+
+| Variable | Value |
+| --- | --- |
+| `DB_HOST` | `mysql` |
+| `REDIS_HOST` | `redis` |
+| `MAIL_HOST` | `mailpit` |
+
+`.env.example` already ships `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025`. If you run the app outside Docker against the same Mailpit, set `MAIL_HOST=127.0.0.1` instead — port 1025 is published to the host.
+
+Run the migrations once after the first start:
+
+```bash
+docker compose exec app php artisan migrate
+```
+
 ## How to deploy
 
 ### Install Composer
