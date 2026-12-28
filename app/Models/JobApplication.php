@@ -54,6 +54,11 @@ class JobApplication extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Typed for Larastan: without it, $application->company->name is a property of a plain Model.
+     *
+     * @return BelongsTo<Company, $this>
+     */
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
@@ -66,6 +71,9 @@ class JobApplication extends Model
 
     /**
      * Every move through the pipeline, newest first. The id breaks ties between moves in the same second.
+     * Typed for Larastan: without it, statusChanges()->create() returns a plain Model.
+     *
+     * @return HasMany<ApplicationStatusChange, $this>
      */
     public function statusChanges(): HasMany
     {
